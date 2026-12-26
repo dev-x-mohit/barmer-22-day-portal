@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>22-Day Barmer Sprint · Independent Engineer Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .glass { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#090d16] dark:text-slate-100 antialiased min-h-screen transition-colors duration-200">
+  <!-- Ambient Glow -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+    <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[350px] rounded-full bg-indigo-500/15 dark:bg-indigo-500/20 blur-[110px]"></div>
+    <div class="absolute bottom-0 right-0 w-[400px] h-[300px] rounded-full bg-emerald-500/10 blur-[110px]"></div>
+  </div>
+
+  <div class="max-w-6xl mx-auto px-4 py-5 sm:px-6 space-y-5">
+
+    <!-- Top Navbar / Hero -->
+    <header class="glass bg-white/80 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="space-y-1.5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25">
+              <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse"></span>
+              27 Dec 2026 – 17 Jan 2027
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              Barmer · 3h/Day System
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-indigo-700 to-emerald-600 dark:from-white dark:via-indigo-300 dark:to-emerald-300 bg-clip-text text-transparent">
+            Independent Engineer Portal
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+            AI-assisted builder &rarr; <strong class="text-slate-900 dark:text-white">independent engineer</strong>. Attempt solo, debug solo, explain aloud.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnTheme" type="button" class="px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
+            Toggle Theme
+          </button>
+          <button id="btnExportMd" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-500/25 transition cursor-pointer">
+            Copy Progress (MD)
+          </button>
+          <button id="btnBackupJson" type="button" class="px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+            Backup JSON
+          </button>
+          <label class="px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+            Import
+            <input id="inputImportJson" type="file" accept=".json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div id="toastMsg" class="hidden text-xs font-medium px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25"></div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+          <div class="text-xs text-slate-500 dark:text-slate-400">Days Completed</div>
+          <div id="kpiDays" class="text-lg font-bold font-mono tabular-nums mt-0.5">0 / 22</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+          <div class="text-xs text-slate-500 dark:text-slate-400">Focus Blocks</div>
+          <div id="kpiBlocks" class="text-lg font-bold font-mono tabular-nums mt-0.5">0 / 88</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+          <div class="text-xs text-slate-500 dark:text-slate-400">Mistakes Logged</div>
+          <div id="kpiMistakes" class="text-lg font-bold font-mono tabular-nums mt-0.5">0</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+          <div class="text-xs text-slate-500 dark:text-slate-400">Validation Tests</div>
+          <div id="kpiTests" class="text-lg font-bold font-mono tabular-nums mt-0.5">0 / 8</div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pt-2 border-t border-slate-200 dark:border-slate-800">
+        <button data-tab="roadmap" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap transition">Daily Roadmap</button>
+        <button data-tab="timer" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap transition">Focus Timer &amp; Rules</button>
+        <button data-tab="mistakes" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap transition">Mistake Notebook</button>
+        <button data-tab="english" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap transition">Speaking Studio</button>
+        <button data-tab="tests" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap transition">8 Validation Tests</button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: DAILY ROADMAP -->
+    <section id="tab-roadmap" class="tab-panel space-y-5">
+      <div class="glass bg-white/80 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold">22-Day Sprint Map (27 Dec – 17 Jan)</h2>
+          <span id="phaseBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-medium"></span>
+        </div>
+        <div id="dayGrid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-11 gap-2"></div>
+      </div>
+
+      <div id="dayDetailCard" class="glass bg-white/80 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-5"></div>
+    </section>
+
+    <!-- TAB 2: FOCUS TIMER & RULES -->
+    <section id="tab-timer" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="glass bg-white/80 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-bold">Session &amp; No-AI Attempt Timer</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Run 20m No-AI Attempt first before opening any hint.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setTimerPreset(20, 'No-AI First Attempt (20m)')" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">20m No-AI</button>
+            <button onclick="setTimerPreset(60, 'DSA & C++ Block (60m)')" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">60m DSA</button>
+            <button onclick="setTimerPreset(50, 'Independent Dev (50m)')" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">50m Dev</button>
+            <button onclick="setTimerPreset(40, 'English Speaking (40m)')" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">40m English</button>
+            <button onclick="setTimerPreset(30, 'Career & Review (30m)')" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">30m Career</button>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-slate-100/80 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center space-y-3">
+            <div id="timerLabel" class="text-xs font-semibold text-indigo-600 dark:text-indigo-300">DSA &amp; C++ Block (60m)</div>
+            <div class="relative w-40 h-40 flex items-center justify-center">
+              <svg class="w-40 h-40 -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="8" class="text-slate-200 dark:text-slate-800" />
+                <circle id="timerRing" cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0" class="text-indigo-500 transition-all duration-500" />
+              </svg>
+              <div id="timerDisplay" class="absolute text-3xl font-mono font-bold tabular-nums">60:00</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-2">
+            <button id="btnTimerToggle" onclick="toggleTimer()" class="px-5 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">Start</button>
+            <button onclick="resetTimer()" class="px-4 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Reset</button>
+          </div>
+        </div>
+
+        <div class="glass bg-white/80 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-bold">Phone &amp; Antigravity Gate</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Check these before starting every focus block.</p>
+          </div>
+          <div id="rulesChecklist" class="space-y-2.5"></div>
+          <div class="p-4 rounded-xl bg-slate-100/80 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
+            <div class="font-bold text-slate-900 dark:text-white">4-Step Independence Ladder</div>
+            <ol class="list-decimal pl-4 space-y-1 text-slate-600 dark:text-slate-400">
+              <li><strong class="text-slate-900 dark:text-slate-200">Attempt first:</strong> 20–30 min coding/debugging solo.</li>
+              <li><strong class="text-slate-900 dark:text-slate-200">Ask for a hint:</strong> Request only the next conceptual step.</li>
+              <li><strong class="text-slate-900 dark:text-slate-200">Rebuild independently:</strong> Close reference &amp; rewrite.</li>
+              <li><strong class="text-slate-900 dark:text-slate-200">Repeat after 24h:</strong> Re-solve from memory next day.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MISTAKE NOTEBOOK -->
+    <section id="tab-mistakes" class="tab-panel hidden space-y-5">
+      <div class="glass bg-white/80 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold">4-Column Mistake Notebook</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Log every DSA or coding mistake and schedule a 24h+ re-solve.</p>
+        </div>
+        <form id="mistakeForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="mProblem" type="text" required placeholder="Problem / Feature (e.g., Two Sum / Form Validation)" class="px-3.5 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+          <select id="mCategory" class="px-3.5 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <option value="Understanding">Stuck on: Understanding</option>
+            <option value="Approach">Stuck on: Approach / Pattern</option>
+            <option value="Implementation">Stuck on: Implementation</option>
+            <option value="Debugging">Stuck on: Debugging</option>
+          </select>
+          <input id="mMistake" type="text" required placeholder="My mistake (what went wrong)" class="px-3.5 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+          <input id="mIdea" type="text" required placeholder="Correct idea / fix" class="px-3.5 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+          <div class="flex items-center gap-2 sm:col-span-2">
+            <input id="mDate" type="date" class="px-3.5 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+            <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">
+              Add Entry
+            </button>
+          </div>
+        </form>
+        <div id="mistakesList" class="space-y-2.5 pt-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SPEAKING STUDIO -->
+    <section id="tab-english" class="tab-panel hidden space-y-5">
+      <div class="glass bg-white/80 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">Spoken English &amp; PREP Studio</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Record yourself aloud, listen back, and log what you said.</p>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-medium">
+            PREP: Point &rarr; Reason &rarr; Example &rarr; Point
+          </span>
+        </div>
+
+        <!-- Browser Voice Recorder -->
+        <div class="p-4 rounded-xl bg-slate-100/80 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="text-xs font-bold">Quick Mic Check &amp; Playback</div>
+            <div id="recStatus" class="text-xs text-slate-500 dark:text-slate-400">Press Record, speak 30–90s without a script, then listen back.</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnRecStart" type="button" onclick="startRecording()" class="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">
+              Record Mic
+            </button>
+            <button id="btnRecStop" type="button" onclick="stopRecording()" class="hidden px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-slate-700 text-white cursor-pointer">
+              Stop
+            </button>
+          </div>
+          <audio id="recAudio" controls class="hidden w-full mt-2 h-9"></audio>
+        </div>
+
+        <form id="englishForm" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="eTopic" type="text" required placeholder="Prompt / Topic (e.g., Tell me about yourself)" class="sm:col-span-2 px-3.5 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+            <input id="eSeconds" type="number" min="5" max="600" placeholder="Seconds spoken (e.g., 60)" class="px-3.5 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+          </div>
+          <textarea id="eTranscript" rows="3" required placeholder="Type what you actually said aloud (mistakes welcome — they show what to fix)..." class="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></textarea>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">
+            Save Speaking Session
+          </button>
+        </form>
+        <div id="englishList" class="space-y-2.5 pt-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: 8 VALIDATION TESTS -->
+    <section id="tab-tests" class="tab-panel hidden space-y-5">
+      <div class="glass bg-white/80 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold">8 Practical Validation Tests</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Click the status badge on any test to cycle: Not Started &rarr; Attempted &rarr; Passed.</p>
+        </div>
+        <div id="validationTestsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const DAYS_DATA = [
+      { day: 1, date: "27 Dec", phase: "Phase 1 · Break Dependency Cycle", dsa: "Baseline test: 3 unseen easy array/string problems (60m)", dev: "Build a small input validation function from a blank file (no AI)", eng: "Form 5 connected sentences + record 30s self-intro", career: "Phone-free setup + identify 1 realistic small freelance service", deliverable: "Baseline DSA score, 1 blank-file task, 30s intro recording" },
+      { day: 2, date: "28 Dec", phase: "Phase 1 · Break Dependency Cycle", dsa: "Arrays: max/min, second-largest element, reverse array in C++", dev: "Array utility functions + edge-case tests without AI", eng: "Describe your day in present/past/future tense (5–8 sentences)", career: "Audit existing projects (deployed vs unfinished) & pick 1 main project", deliverable: "2–3 array problems solved solo + project audit" },
+      { day: 3, date: "29 Dec", phase: "Phase 1 · Break Dependency Cycle", dsa: "Strings: character counting, palindrome check, frequency array", dev: "Build a small HTML/React form with client-side validation solo", eng: "Speak 45s about your chosen project without a script", career: "Review mistakes from Days 1–2 and log them in Mistake Notebook", deliverable: "Working validation form + mistake log entries" },
+      { day: 4, date: "30 Dec", phase: "Phase 1 · Break Dependency Cycle", dsa: "Linear search & binary search basics + when binary search applies", dev: "Rebuild Day 3 form validation from memory + add error state", eng: "Explain a project aloud using 5+ connected sentences", career: "Draft 1 crisp 2-line freelance offer (UI/responsive fixes)", deliverable: "Rebuilt feature + first speaking comparison" },
+      { day: 5, date: "31 Dec", phase: "Phase 2 · Establish Fundamentals", dsa: "Short timed DSA session (arrays + strings + binary search)", dev: "JavaScript/TypeScript state updates & async fetch without AI", eng: "Speak 60s continuously using because, however, for example", career: "Review unsolved timed DSA questions & log root causes", deliverable: "Timed test log + async fetch working" },
+      { day: 6, date: "1 Jan", phase: "Phase 2 · Establish Fundamentals", dsa: "Hashing with C++ maps/sets: duplicates & two-sum pattern", dev: "Implement a JS or C++ concept from memory + test edge cases", eng: "Explain your daily work aloud for 60 seconds (no restart on slips)", career: "Write down request flow of your main project", deliverable: "Hashing problems solved + project flow notes" },
+      { day: 7, date: "2 Jan", phase: "Phase 2 · Establish Fundamentals", dsa: "Week 1 Revision + timed mini-test on arrays, strings, hashing", dev: "API call with loading, error, and empty states (blank file)", eng: "Explain your main project to a friend/family member simply", career: "Short mock interview Q&A + plan Week 2 targets", deliverable: "Week 1 mini-test score + project explanation" },
+      { day: 8, date: "3 Jan", phase: "Phase 2 · Establish Fundamentals", dsa: "Two pointers basics (pair sum, move zeros, palindrome variants)", dev: "Handle form submission + API error normalization solo", eng: "60–90s continuous speaking on a technical topic you learned", career: "Check 10–15 min AWS/Cloud concept alignment with your project", deliverable: "Two-pointer problems + clean API error UI" },
+      { day: 9, date: "4 Jan", phase: "Phase 3 · Solve, Debug & Explain", dsa: "Prefix sums & basic subarray problems", dev: "Build a small backend API endpoint with input validation (no AI)", eng: "Answer 'Why should we hire you?' using PREP structure", career: "Log debugging steps from today's backend endpoint", deliverable: "Working validated API route + PREP answer" },
+      { day: 10, date: "5 Jan", phase: "Phase 3 · Solve, Debug & Explain", dsa: "Recursion fundamentals, base cases & call-stack tracing", dev: "Add proper HTTP status codes & error handling to your API", eng: "Explain recursion aloud in simple English (60s)", career: "Read/trace your API request from UI -> server -> response", deliverable: "Call-stack trace notes + error-handled API" },
+      { day: 11, date: "6 Jan", phase: "Phase 3 · Solve, Debug & Explain", dsa: "Linked lists: traversal, insertion, deletion & reversal", dev: "Connect API endpoint to a database query (CRUD) without AI", eng: "Describe a difficult bug you solved using PREP", career: "Send 1–2 targeted outreach messages (alumni/agency/client)", deliverable: "DB-backed API + bug story" },
+      { day: 12, date: "7 Jan", phase: "Phase 3 · Solve, Debug & Explain", dsa: "Stacks & queues: balanced brackets & next-greater-element", dev: "Write 3–5 SQL queries (JOINs/aggregates) & verify outputs", eng: "Explain a database relationship (1:N) aloud without script", career: "Review Mistake Notebook & re-solve 2 old problems", deliverable: "Stack/queue problems + SQL queries verified" },
+      { day: 13, date: "8 Jan", phase: "Phase 3 · Solve, Debug & Explain", dsa: "Time & space complexity (Big-O) + sorting concepts review", dev: "Debug a broken feature using logs/DevTools without pasting into AI", eng: "Record a 2-minute technical explanation of one concept", career: "Review Week 2 debugging log & weak DSA patterns", deliverable: "2-min recorded technical explanation + debug log" },
+      { day: 14, date: "9 Jan", phase: "Phase 4 · Simulate Recruitment", dsa: "Mixed timed practice (2–3 easy problems) + weakest topic review", dev: "Rebuild a previously completed feature from scratch (no reference)", eng: "Practise 60–90s self-introduction aloud & check pacing", career: "15m core CS revision: OOP concepts in C++/JS", deliverable: "Timed practice + rebuilt feature" },
+      { day: 15, date: "10 Jan", phase: "Phase 4 · Simulate Recruitment", dsa: "Trees: binary tree traversals (inorder/preorder/postorder)", dev: "Trace authentication & session/JWT flow in your main project", eng: "Explain your best project in 3 minutes (role + decisions)", career: "15m core CS revision: DBMS normalization & indexing", deliverable: "Tree traversals + auth flow explanation" },
+      { day: 16, date: "11 Jan", phase: "Phase 4 · Simulate Recruitment", dsa: "Binary search variations + mixed array/string questions", dev: "Check your deployed project's env vars, build & error states", eng: "Practise answering 3 follow-up interview questions aloud", career: "1 meaningful outreach / ask 1 person a technical question", deliverable: "Outreach completed + project deployment check" },
+      { day: 17, date: "12 Jan", phase: "Phase 4 · Simulate Recruitment", dsa: "Intro DP concepts: Fibonacci & climbing stairs (memoization)", dev: "Write clean README / architecture notes for your main project", eng: "Mock interview drill: speak calmly even when unsure", career: "15m core CS revision: OS (processes, threads, deadlocks)", deliverable: "Intro DP solved + architecture notes" },
+      { day: 18, date: "13 Jan", phase: "Phase 4 · Simulate Recruitment", dsa: "Full timed OA simulation: 3 unseen easy problems in 60m", dev: "Fix 1 real bug or edge case in your main project independently", eng: "Full 5-minute project presentation rehearsal (recorded)", career: "15m core CS revision: Computer Networks (HTTP, TCP, DNS)", deliverable: "Timed OA score + 5-min project recording" },
+      { day: 19, date: "14 Jan", phase: "Phase 5 · Validate & Prep for College", dsa: "Review Day 18 OA mistakes & re-solve missed problems", dev: "Explain your project's AWS/deployment architecture without AI", eng: "Mock behavioral round: failure, conflict, teamwork (PREP)", career: "Audit resume bullets — remove anything you can't defend live", deliverable: "Cleaned resume + architecture walkthrough" },
+      { day: 20, date: "15 Jan", phase: "Phase 5 · Validate & Prep for College", dsa: "Revisit your 2 weakest DSA topics (no new topics)", dev: "Test & verify your project's end-to-end user journey", eng: "Refine 90-second self-intro & 2-minute technical pitch", career: "Plan realistic 90-minute weekday routine for when college resumes", deliverable: "Weak-topic revision + college routine draft" },
+      { day: 21, date: "16 Jan", phase: "Phase 5 · Validate & Prep for College", dsa: "Full mock interview: solve 1–2 problems while explaining aloud", dev: "Live code walkthrough of your project without reading AI notes", eng: "Record final 90s intro + 2m technical explanation", career: "Compare Day 21 recordings against Day 1 baseline", deliverable: "Full mock interview + before/after comparison" },
+      { day: 22, date: "17 Jan", phase: "Phase 5 · Validate & Prep for College", dsa: "Final assessment: 3 unseen easy problems in 60m (compare vs 27 Dec)", dev: "Final check of GitHub, live demo & independent coding checklist", eng: "Present your 5-min project pitch to 1 person or record final cut", career: "Finalize honest skill-gap list & 90-day post-break plan", deliverable: "27 Dec vs 17 Jan progress report + 90-day plan" }
+    ];
+
+    const RULES_DATA = [
+      "Phone placed in another room (or silent with only emergency contacts)",
+      "Antigravity AI features closed for the first 20–30 minutes",
+      "Only 1 practice site + official docs open (no random tabs)",
+      "1 concrete deliverable defined before starting the timer"
+    ];
+
+    const VALIDATION_TESTS = [
+      { id: "vt1", domain: "DSA", test: "3 unseen easy questions in 60 minutes without AI", target: "More correct independent solutions & fewer hints" },
+      { id: "vt2", domain: "Independent Coding", test: "Build a small form or API from a blank project", target: "Implement, debug & explain core logic solo" },
+      { id: "vt3", domain: "Technical Understanding", test: "Explain one existing project's request & data flow", target: "Answer follow-up questions without generated code" },
+      { id: "vt4", domain: "Spoken English", test: "Record a 2-minute unscripted explanation", target: "Clearer sentence connections & fewer abandoned thoughts" },
+      { id: "vt5", domain: "Public Speaking", test: "Deliver a 5-minute project presentation", target: "Finish presentation & answer Q&A despite nervousness" },
+      { id: "vt6", domain: "Feedback & Resilience", test: "Request and act on 1 piece of constructive criticism", target: "Identify a concrete improvement without quitting" },
+      { id: "vt7", domain: "Discipline", test: "Track 21 days of planned 3-hour sessions", target: "More sessions completed & fewer interruptions" },
+      { id: "vt8", domain: "Freelancing", test: "Contact relevant prospects & attempt a scoped delivery", target: "Evidence of outreach, delivery skills & payment" }
+    ];
+
+    const STORAGE_KEY = "barmer_22_day_portal_v2";
+    function loadState() {
+      try { const r = localStorage.getItem(STORAGE_KEY); if (r) return JSON.parse(r); } catch {}
+      return { theme: "dark", activeTab: "roadmap", selectedDay: 1, days: {}, rules: {}, mistakes: [], englishLogs: [], validationTests: {} };
+    }
+    let state = loadState();
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderKPIs(); }
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg; el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3500);
+    }
+
+    // Theme
+    function applyTheme() {
+      document.documentElement.classList.toggle("dark", state.theme !== "light");
+    }
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      state.theme = state.theme === "light" ? "dark" : "light";
+      applyTheme(); saveState();
+    });
+
+    // Tabs
+    function switchTab(tabId) {
+      state.activeTab = tabId; saveState();
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(`tab-${tabId}`).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = `tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap transition ${
+          active
+            ? "bg-indigo-600 text-white shadow-sm shadow-indigo-500/20"
+            : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+        }`;
+      });
+    }
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+    function renderKPIs() {
+      let daysDone = 0, blocksDone = 0;
+      DAYS_DATA.forEach(d => {
+        const rec = state.days[d.day];
+        if (rec && rec.blocks) {
+          const c = ["dsa", "dev", "eng", "career"].filter(k => rec.blocks[k]).length;
+          blocksDone += c; if (c === 4) daysDone++;
+        }
+      });
+      const testsPassed = VALIDATION_TESTS.filter(v => state.validationTests[v.id] === "Passed").length;
+      document.getElementById("kpiDays").textContent = `${daysDone} / 22`;
+      document.getElementById("kpiBlocks").textContent = `${blocksDone} / 88`;
+      document.getElementById("kpiMistakes").textContent = `${state.mistakes.length}`;
+      document.getElementById("kpiTests").textContent = `${testsPassed} / 8`;
+    }
+
+    function getDayState(dayNum) {
+      if (!state.days[dayNum]) state.days[dayNum] = { blocks: { dsa: false, dev: false, eng: false, career: false }, notes: "" };
+      return state.days[dayNum];
+    }
+
+    function renderDayGrid() {
+      const current = DAYS_DATA.find(d => d.day === state.selectedDay);
+      document.getElementById("phaseBadge").textContent = current.phase;
+      document.getElementById("dayGrid").innerHTML = DAYS_DATA.map(d => {
+        const rec = getDayState(d.day);
+        const doneCount = ["dsa", "dev", "eng", "career"].filter(k => rec.blocks[k]).length;
+        const isSel = d.day === state.selectedDay;
+        let dot = "bg-slate-300 dark:bg-slate-700";
+        if (doneCount === 4) dot = "bg-emerald-500";
+        else if (doneCount > 0) dot = "bg-amber-400";
+        return `
+          <button type="button" onclick="selectDay(${d.day})" class="p-2 rounded-xl border text-left transition cursor-pointer ${
+            isSel ? "border-indigo-500 bg-indigo-500/10" : "border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 hover:border-slate-300 dark:hover:border-slate-700"
+          }">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold">D${d.day}</span>
+              <span class="w-2 h-2 rounded-full ${dot}"></span>
+            </div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${d.date}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectDay(n) { state.selectedDay = n; saveState(); renderDayGrid(); renderDayDetail(); }
+    function toggleBlock(n, k) { const r = getDayState(n); r.blocks[k] = !r.blocks[k]; saveState(); renderDayGrid(); renderDayDetail(); }
+    function updateDayNotes(n, v) { getDayState(n).notes = v; saveState(); }
+    function launchBlockTimer(mins, label) { setTimerPreset(mins, label); switchTab("timer"); }
+
+    function renderDayDetail() {
+      const d = DAYS_DATA.find(item => item.day === state.selectedDay);
+      const rec = getDayState(d.day);
+      const blocks = [
+        { key: "dsa", mins: 60, title: "DSA & C++", desc: d.dsa },
+        { key: "dev", mins: 50, title: "Independent Dev (No AI)", desc: d.dev },
+        { key: "eng", mins: 40, title: "English & Speaking", desc: d.eng },
+        { key: "career", mins: 30, title: "Career & Review", desc: d.career }
+      ];
+      const doneCount = blocks.filter(b => rec.blocks[b.key]).length;
+      document.getElementById("dayDetailCard").innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <div class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Day ${d.day} · ${d.date} · ${d.phase}</div>
+            <h3 class="text-lg font-bold mt-0.5">Daily 180-Minute System</h3>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-800">${doneCount} / 4 done</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${blocks.map(b => {
+            const checked = rec.blocks[b.key];
+            return `
+              <div class="p-4 rounded-xl border flex flex-col justify-between gap-3 transition ${
+                checked ? "border-emerald-500/60 bg-emerald-500/10" : "border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50"
+              }">
+                <button type="button" onclick="toggleBlock(${d.day}, '${b.key}')" class="text-left flex items-start gap-3 cursor-pointer">
+                  <span class="mt-0.5 shrink-0 w-5 h-5 rounded-md border flex items-center justify-center text-xs font-bold ${
+                    checked ? "border-emerald-500 bg-emerald-500 text-white" : "border-slate-300 dark:border-slate-700"
+                  }">${checked ? "✓" : ""}</span>
+                  <div class="min-w-0 space-y-1">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">${b.mins}m</span>
+                      <span class="text-sm font-semibold">${b.title}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${b.desc}</p>
+                  </div>
+                </button>
+                <div class="flex justify-end">
+                  <button type="button" onclick="launchBlockTimer(${b.mins}, '${b.title} (${b.mins}m)')" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white transition cursor-pointer">
+                    Start ${b.mins}m Timer &rarr;
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-xs">
+          <span class="font-bold">Day ${d.day} Deliverable: </span>
+          <span class="text-slate-600 dark:text-slate-400">${d.deliverable}</span>
+        </div>
+        <div class="space-y-1.5">
+          <label class="block text-xs font-semibold">Session Output Log (What I solved, where I got stuck, what I can do independently)</label>
+          <textarea rows="3" oninput="updateDayNotes(${d.day}, this.value)" placeholder="Write your end-of-session output..." class="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">${rec.notes || ""}</textarea>
+        </div>
+      `;
+    }
+
+    // Timer
+    let timerSeconds = 3600, timerInitial = 3600, timerInterval = null;
+    const RING_LEN = 326.73;
+    function formatTime(sec) { return `${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`; }
+    function updateTimerUI() {
+      document.getElementById("timerDisplay").textContent = formatTime(timerSeconds);
+      const frac = timerInitial > 0 ? timerSeconds / timerInitial : 1;
+      document.getElementById("timerRing").style.strokeDashoffset = RING_LEN * (1 - frac);
+    }
+    function setTimerPreset(mins, label) {
+      clearInterval(timerInterval); timerInterval = null;
+      timerInitial = mins * 60; timerSeconds = mins * 60;
+      document.getElementById("timerLabel").textContent = label;
+      document.getElementById("btnTimerToggle").textContent = "Start";
+      updateTimerUI();
+    }
+    function toggleTimer() {
+      const btn = document.getElementById("btnTimerToggle");
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; btn.textContent = "Resume"; }
+      else {
+        btn.textContent = "Pause";
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) { timerSeconds--; updateTimerUI(); }
+          else { clearInterval(timerInterval); timerInterval = null; btn.textContent = "Done!"; playBeep(); }
+        }, 1000);
+      }
+    }
+    function resetTimer() {
+      clearInterval(timerInterval); timerInterval = null; timerSeconds = timerInitial;
+      document.getElementById("btnTimerToggle").textContent = "Start"; updateTimerUI();
+    }
+    function playBeep() {
+      try { const c = new (window.AudioContext || window.webkitAudioContext)(); const o = c.createOscillator(); o.type = "sine"; o.frequency.setValueAtTime(660, c.currentTime); o.connect(c.destination); o.start(); o.stop(c.currentTime + 0.4); } catch {}
+    }
+
+    function renderRules() {
+      document.getElementById("rulesChecklist").innerHTML = RULES_DATA.map((r, i) => {
+        const c = !!state.rules[i];
+        return `<button type="button" onclick="toggleRule(${i})" class="w-full p-2.5 rounded-xl border text-left text-xs flex items-center gap-2.5 cursor-pointer ${
+          c ? "border-emerald-500/60 bg-emerald-500/10" : "border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50"
+        }"><span class="w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
+          c ? "border-emerald-500 bg-emerald-500 text-white" : "border-slate-300 dark:border-slate-700"
+        }">${c ? "✓" : ""}</span><span>${r}</span></button>`;
+      }).join("");
+    }
+    function toggleRule(i) { state.rules[i] = !state.rules[i]; saveState(); renderRules(); }
+
+    // Mistakes
+    document.getElementById("mistakeForm").addEventListener("submit", e => {
+      e.preventDefault();
+      state.mistakes.unshift({
+        id: Date.now(),
+        problem: document.getElementById("mProblem").value.trim(),
+        category: document.getElementById("mCategory").value,
+        mistake: document.getElementById("mMistake").value.trim(),
+        idea: document.getElementById("mIdea").value.trim(),
+        date: document.getElementById("mDate").value || "Tomorrow",
+        resolved: false
+      });
+      e.target.reset(); saveState(); renderMistakes();
+    });
+    function toggleMistakeResolved(id) { const m = state.mistakes.find(x => x.id === id); if (m) m.resolved = !m.resolved; saveState(); renderMistakes(); }
+    function deleteMistake(id) { state.mistakes = state.mistakes.filter(x => x.id !== id); saveState(); renderMistakes(); }
+    function renderMistakes() {
+      const list = document.getElementById("mistakesList");
+      if (state.mistakes.length === 0) {
+        list.innerHTML = `<div class="text-xs text-slate-500 py-5 text-center border border-dashed border-slate-300 dark:border-slate-700 rounded-xl">No mistakes logged yet.</div>`; return;
+      }
+      list.innerHTML = state.mistakes.map(m => `
+        <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 flex flex-wrap items-start justify-between gap-3 text-xs">
+          <div class="space-y-1 min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold ${m.resolved ? "line-through text-slate-400" : ""}">${m.problem}</span>
+              <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-[11px]">${m.category}</span>
+              <span class="text-slate-500">Solve again: ${m.date}</span>
+            </div>
+            <div><strong class="text-rose-500">Mistake:</strong> ${m.mistake}</div>
+            <div><strong class="text-emerald-500">Correct idea:</strong> ${m.idea}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="toggleMistakeResolved(${m.id})" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">${m.resolved ? "Re-solved ✓" : "Mark Re-solved"}</button>
+            <button onclick="deleteMistake(${m.id})" class="px-2 py-1 rounded-lg text-rose-500 hover:bg-rose-500/10 cursor-pointer">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Voice Recorder
+    let mediaRecorder = null, audioChunks = [];
+    async function startRecording() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          const audioEl = document.getElementById("recAudio");
+          audioEl.src = URL.createObjectURL(blob);
+          audioEl.classList.remove("hidden");
+          stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.start();
+        document.getElementById("btnRecStart").classList.add("hidden");
+        document.getElementById("btnRecStop").classList.remove("hidden");
+        document.getElementById("recStatus").textContent = "Recording... speak clearly without a script.";
+      } catch {
+        document.getElementById("recStatus").textContent = "Mic permission denied or unavailable — you can still type your transcript below.";
+      }
+    }
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      document.getElementById("btnRecStart").classList.remove("hidden");
+      document.getElementById("btnRecStop").classList.add("hidden");
+      document.getElementById("recStatus").textContent = "Recording ready — listen back and note improvements below.";
+    }
+
+    // English Log
+    document.getElementById("englishForm").addEventListener("submit", e => {
+      e.preventDefault();
+      state.englishLogs.unshift({
+        id: Date.now(),
+        topic: document.getElementById("eTopic").value.trim(),
+        seconds: document.getElementById("eSeconds").value || "—",
+        transcript: document.getElementById("eTranscript").value.trim(),
+        createdAt: new Date().toLocaleDateString()
+      });
+      e.target.reset(); saveState(); renderEnglish();
+    });
+    function deleteEnglish(id) { state.englishLogs = state.englishLogs.filter(x => x.id !== id); saveState(); renderEnglish(); }
+    function renderEnglish() {
+      const list = document.getElementById("englishList");
+      if (state.englishLogs.length === 0) {
+        list.innerHTML = `<div class="text-xs text-slate-500 py-5 text-center border border-dashed border-slate-300 dark:border-slate-700 rounded-xl">No speaking sessions logged yet.</div>`; return;
+      }
+      list.innerHTML = state.englishLogs.map(item => `
+        <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold">${item.topic}</span>
+            <div class="flex items-center gap-2 text-slate-500">
+              <span>${item.seconds}s · ${item.createdAt}</span>
+              <button onclick="deleteEnglish(${item.id})" class="text-rose-500 cursor-pointer">Delete</button>
+            </div>
+          </div>
+          <p class="text-slate-600 dark:text-slate-400 whitespace-pre-wrap">${item.transcript}</p>
+        </div>
+      `).join("");
+    }
+
+    // Validation Tests
+    function cycleValidationTest(id) {
+      const order = ["Not Started", "Attempted", "Passed"];
+      const cur = state.validationTests[id] || "Not Started";
+      state.validationTests[id] = order[(order.indexOf(cur) + 1) % order.length];
+      saveState(); renderValidationTests();
+    }
+    function renderValidationTests() {
+      document.getElementById("validationTestsList").innerHTML = VALIDATION_TESTS.map(vt => {
+        const status = state.validationTests[vt.id] || "Not Started";
+        let badge = "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400";
+        if (status === "Passed") badge = "bg-emerald-500 text-white";
+        else if (status === "Attempted") badge = "bg-amber-400 text-slate-950";
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${vt.domain}</span>
+              <button onclick="cycleValidationTest('${vt.id}')" class="px-2.5 py-0.5 rounded-full text-xs font-semibold cursor-pointer ${badge}">${status}</button>
+            </div>
+            <div class="text-sm font-semibold">${vt.test}</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Target: ${vt.target}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Export & Backup
+    document.getElementById("btnExportMd").addEventListener("click", async () => {
+      const lines = ["# 22-Day Barmer Sprint Progress"];
+      let doneDays = 0;
+      DAYS_DATA.forEach(d => {
+        const rec = getDayState(d.day);
+        const done = ["dsa", "dev", "eng", "career"].filter(k => rec.blocks[k]);
+        if (done.length > 0 || (rec.notes && rec.notes.trim())) {
+          if (done.length === 4) doneDays++;
+          lines.push(`- **Day ${d.day} (${d.date}):** ${done.length}/4 [${done.join(", ")}]${rec.notes ? " — " + rec.notes.trim() : ""}`);
+        }
+      });
+      lines.push(`\n**Days Completed:** ${doneDays}/22 · **Mistakes:** ${state.mistakes.length} · **Speaking:** ${state.englishLogs.length}`);
+      try { await navigator.clipboard.writeText(lines.join("\n")); showToast("Markdown progress copied!"); }
+      catch { showToast("Clipboard blocked."); }
+    });
+
+    document.getElementById("btnBackupJson").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "barmer-22-day-portal-backup.json";
+      a.click();
+    });
+
+    document.getElementById("inputImportJson").addEventListener("change", e => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          state = JSON.parse(ev.target.result);
+          saveState(); init(); showToast("Backup imported!");
+        } catch { showToast("Invalid JSON backup file."); }
+      };
+      reader.readAsText(file);
+    });
+
+    function init() {
+      applyTheme();
+      switchTab(state.activeTab || "roadmap");
+      renderKPIs();
+      renderDayGrid();
+      renderDayDetail();
+      renderRules();
+      renderMistakes();
+      renderEnglish();
+      renderValidationTests();
+      updateTimerUI();
+    }
+    init();
+  </script>
+</body>
+</html>
